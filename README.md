@@ -1,15 +1,17 @@
-# Churn inference service
+# Churn Inference Service
 
-[![CI](https://github.com/blue-slate/churn-inference-service/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/blue-slate/churn-inference-service/actions/workflows/tests.yml) [![CI](https://github.com/blue-slate/churn-inference-service/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/blue-slate/churn-inference-service/actions/workflows/build.yml) [![CI](https://github.com/blue-slate/churn-inference-service/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/blue-slate/churn-inference-service/actions/workflows/deploy.yml)
+[![Tests](https://github.com/blue-slate/churn-inference-service/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/blue-slate/churn-inference-service/actions/workflows/tests.yml)
+[![Build](https://github.com/blue-slate/churn-inference-service/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/blue-slate/churn-inference-service/actions/workflows/build.yml)
+[![Deploy](https://github.com/blue-slate/churn-inference-service/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/blue-slate/churn-inference-service/actions/workflows/deploy.yml)
 [![GitHub Release](https://img.shields.io/github/v/release/blue-slate/churn-inference-service)](https://github.com/blue-slate/churn-inference-service/releases/latest)
 
 ## Overview
 
 This project is a production-inspired MLOps service for customer churn prediction.
 
-It exposes a machine learning model through a **FastAPI API**, packages the service with **Docker**, provisions infrastructure with **Terraform**, and uses **GitHub Actions** for **CI/CD**. The project also includes **monitoring with Prometheus and Grafana** to reflect real-world deployment and reliability practices.
+It exposes a machine learning model through a **FastAPI application**, packages the service with **Docker**, provisions infrastructure with **Terraform**, and uses **GitHub Actions** for **CI/CD**. It also integrates **Prometheus and Grafana** for monitoring, reflecting real-world deployment and security practices.
 
-Its goal is not to build the most complex model, but to demonstrate how an ML service can be structured, deployed, monitored, and maintained in a clean and professional way.
+The goal is not to build the most complex model, but to demonstrate how an ML service can be structured, deployed, monitored, and maintained in a clean and professional way.
 
 **Tech stack:** FastAPI · scikit-learn · Docker · GitHub Actions · Terraform · AWS EC2 · Prometheus · Grafana
 
@@ -17,47 +19,42 @@ Its goal is not to build the most complex model, but to demonstrate how an ML se
 
 - [Overview](#overview)
 - [Architecture](#architecture)
+- [Run locally](#run-locally)
+  - [Prerequisites](#prerequisites)
+  - [Quickstart](#quickstart)
+  - [Verify the service](#verify-the-service)
+  - [API Endpoints](#api-endpoints)
 - [Security](#security)
-- [Quickstart](#quickstart)
-- [Features](#features)
-- [CI/CD and Deployment](#cicd-and-deployment)
 - [Monitoring](#monitoring)
 - [Roadmap and Future Improvements](#roadmap-and-future-improvements)
 
 ## Architecture
 
-![Architecture-diagram](docs/architecture-diagram.svg)
+![Architecture diagram](docs/architecture-diagram.svg)
 
-The project is built as a simple *end-to-end ML service** with a deployment flow inspired by real-world production setups.
+The project implements a simple **end-to-end ML service**, with a deployment flow inspired by real-world production setups.
 
-- A **FastAPI** application exposes the prediction API and operational endpoints
-- A **scikit-learn pipeline** is loaded by the service to serve predictions
-- The application is packaged and run in a **Docker** container
-- **GitHub Actions** handles CI/CD tasks such as testing, linting, image build, and delivery
-- **Terraform** provisions the AWS infrastructure
-- The service is deployed on an **EC2 instance**
-- **Prometheus** scrapes application metrics
-- **Grafana** visualizes service health and performance through dashboards
+- **FastAPI** exposes the prediction API and operational endpoints.
+- A **scikit-learn pipeline** is loaded by the service to generate predictions.
+- **Docker** packages the application into a container.
+- **GitHub Actions** handles CI/CD tasks, including testing, linting, image builds, and deployment.
+- **Terraform** provisions the AWS infrastructure.
+- The service runs on an **AWS EC2 instance**.
+- **Prometheus** scrapes application metrics.
+- **Grafana** visualizes service health and performance through dashboards.
 
 At a high level, the system covers the full lifecycle of an ML service: packaging, deployment, delivery, monitoring, and basic production reliability practices.
 
-## Security
-
-This project aims to follow security best practices by
-- Separating secrets from source code. Secrets used by the CI pipeline are handled through GitHub secrets and injected at runtime.
-- Using OIDC to access AWS resources. No AWS credentials are used in the respository, and the OIDC integration can be revoked at any time.
-- Scanning for vulnerabilities. Currently, the CI pipeline only checks Python dependencies for vulnerabilities, but the next steps plans to add checks for the python source code, docker base images and the final docker image.
-
-## Quickstart
+## Run locally
 
 ### Prerequisites
 
 - Git
 - Docker
 - Make 4.3+
-- Python 3.11+ *(only needed for local non-Docker execution)*
+- Python 3.11+ (only required for running the application outside Docker)
 
-### Run locally
+### Quickstart
 
 Clone the repository and start the API:
 
@@ -69,7 +66,7 @@ make docker-build
 make docker-run
 ```
 
-If you prefer running with Python and uvicorn directly:
+Alternatively, run the application directly with Python and Uvicorn:
 
 ```bash
 make install
@@ -78,126 +75,99 @@ make run
 
 ### Verify the service
 
-Health check:
+**Health check:**
 
 ```bash
 curl http://localhost:8000/health
 ```
 
-API prediction:
+**Prediction request:**
 
 ```bash
-curl -X 'POST' \
-  'http://localhost:8000/predict' \
+curl -X POST \
+  http://localhost:8000/predict \
   -H 'accept: application/json' \
   -H 'Content-Type: application/json' \
   -d '{
-  "gender": "Female",
-  "SeniorCitizen": 0,
-  "Partner": "Yes",
-  "Dependents": "No",
-  "tenure": 1,
-  "PhoneService": "No",
-  "MultipleLines": "No phone service",
-  "InternetService": "DSL",
-  "OnlineSecurity": "No",
-  "OnlineBackup": "Yes",
-  "DeviceProtection": "No",
-  "TechSupport": "No",
-  "StreamingTV": "No",
-  "StreamingMovies": "No",
-  "Contract": "Month-to-month",
-  "PaperlessBilling": "Yes",
-  "PaymentMethod": "Electronic check",
-  "MonthlyCharges": 29.85,
-  "TotalCharges": 29.85
-}'
+    "gender": "Female",
+    "SeniorCitizen": 0,
+    "Partner": "Yes",
+    "Dependents": "No",
+    "tenure": 1,
+    "PhoneService": "No",
+    "MultipleLines": "No phone service",
+    "InternetService": "DSL",
+    "OnlineSecurity": "No",
+    "OnlineBackup": "Yes",
+    "DeviceProtection": "No",
+    "TechSupport": "No",
+    "StreamingTV": "No",
+    "StreamingMovies": "No",
+    "Contract": "Month-to-month",
+    "PaperlessBilling": "Yes",
+    "PaymentMethod": "Electronic check",
+    "MonthlyCharges": 29.85,
+    "TotalCharges": 29.85
+  }'
 ```
 
-## Features
+### API Endpoints
 
-### ML service
+The API exposes the following endpoints:
 
-- FastAPI inference service for customer churn prediction
-- Inference endpoint exposed through `/predict`
-- Operational endpoints: `/health`, `/model-info`, and `/metrics`
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/health` | Checks the API's health status. |
+| `POST` | `/predict` | Generates predictions from input data. |
+| `GET` | `/model-info` | Retrieves information about the loaded ML model. |
+| `GET` | `/metrics` | Exposes application metrics for Prometheus monitoring. |
 
-### Containerization and deployment
+For interactive API documentation and request schemas, visit `/docs` (Swagger UI) or `/redoc` (ReDoc) while the API is running.
 
-- Dockerized application for reproducible execution
-- Infrastructure as Code with Terraform
-- Deployment to an AWS EC2 instance
-- CI/CD workflow with GitHub Actions for testing, build, delivery, and deployment steps
+## Security
 
-### Monitoring and operations
+The project incorporates several security measures:
 
-- Prometheus metrics collection
-- Grafana dashboards for request volume, latency, and service health
-
-### Production-readiness
-
-- Automated testing to catch failures early
-- Clean configuration and secrets handling
-
-## CI/CD and Deployment
-
-GitHub Actions is used to automate the main delivery steps of the project:
-
-- The pipeline runs code quality checks and tests to validate changes before deployment  
-- It then builds the application Docker image in a reproducible way  
-- On the appropriate branch or workflow trigger, the image is pushed to Docker Hub
-
-This keeps the service packaged consistently across development and deployment environments.
-
-### Deployment
-
-Deployment is automated with Terraform on an AWS EC2 instance.
-
-- On push to `main`, GitHub Actions runs the deploy workflow
-- The deploy workflow uses Terraform to provision the required infrastructure (VPC, security group, route tables, EC2)
-- During deployment, the EC2 instance pulls the application image and runs the FastAPI service in Docker
-
-This setup keeps infrastructure changes versioned and reproducible.  
-It also makes the project easier to maintain, redeploy, and evolve over time.
+- **Secrets management:** Secrets used by the CI pipeline are stored in GitHub Secrets and injected at runtime, keeping them out of the source code.
+- **AWS authentication:** OIDC is used to authenticate CI workflows with AWS, avoiding long-lived AWS credentials in the repository.
+- **Vulnerability scanning:** The CI pipeline scans Python dependencies for known vulnerabilities and uses Trivy to scan the Docker image.
 
 ## Monitoring
 
-> _Monitoring is currently being implemented and is already available in the local development stack._
+> **Note:** Monitoring is currently implemented in the local development stack. Integration with the deployed environment is still pending.
 
-The application exposes Prometheus metrics through the `/metrics` endpoint, and the project includes a Docker Compose setup to run both Prometheus and Grafana.
+The application exposes Prometheus metrics through the `/metrics` endpoint. A Docker Compose configuration is provided to run Prometheus and Grafana locally.
 
-This allows the collection and visualization of key API signals such as request volume, latency, error rate, and service health during local runs.
+This allows the collection and visualization of key API signals, including request volume, latency, error rates, and service health.
 
-Example Grafana dashboard from the local development monitoring stack:  
-![grafana-dashboard](docs/grafana-example-dashboard.png)
+**Example Grafana dashboard from the local monitoring stack:**
 
-The next step is to connect the monitoring components to the deployed environment and add persistent storage for time-series retention.
+![Grafana dashboard](docs/grafana-example-dashboard.png)
 
 ### Local setup
 
-You may run the monitoring stack locally with:
+Start the monitoring stack with:
 
 ```bash
-make docker-build
-cd monitoring
+cd api/monitoring
 docker compose up -d
 ```
 
-In the local environment, Grafana uses the default credentials.
+Grafana uses the default credentials in the local environment.
+
+The next step is to integrate the monitoring components into the deployed environment and add persistent storage for time-series data retention.
 
 ## Roadmap and Future Improvements
 
-To extend the project further, the next steps would focus on reliability, scalability, and safer delivery practices:
-- Finish adding vulnerability scanning, by adding SAT and docker container scanning
-- Finalize monitoring integration in the **deployed environment** and add **structured logging**
-- Add **post-deployment smoke tests** to validate application health and core prediction flows
-- Introduce **automatic rollback** when a new version fails smoke tests
-- Add **auto-scaling** to improve elasticity under changing traffic conditions
-- Apply additional **security hardening** across infrastructure, runtime, and configuration management
-- Deploy the service on **Kubernetes** to support more advanced orchestration patterns
-- Implement advanced **alerting** for failures, latency degradation, and service instability
-- Explore **canary deployments** for safer progressive rollouts
+Future improvements will focus on reliability, scalability, and safer delivery practices:
 
-These changes would strengthen the project’s operational maturity while keeping the architecture aligned with real-world MLOps and DevOps practices.
+- Finalize monitoring integration in the deployed environment and add structured logging.
+- Add post-deployment smoke tests to validate application health and core prediction flows.
+- Introduce automatic rollbacks when a new version fails smoke tests.
+- Implement auto-scaling to improve elasticity under changing traffic conditions.
+- Apply additional security hardening across infrastructure, runtime, and configuration management.
+- Deploy the service on Kubernetes to support more advanced orchestration patterns.
+- Implement advanced alerting for failures, latency degradation, and service instability.
+- Explore canary deployments for safer, progressive rollouts.
 
-***
+These improvements would strengthen the project's operational maturity while keeping the architecture aligned with real-world MLOps and DevOps practices.
